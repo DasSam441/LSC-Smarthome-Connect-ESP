@@ -1,0 +1,33 @@
+# Private Konfiguration und lokale Tests
+.env
+.env.*
+.local/
+private/
+secrets.*
+**/secrets.h
+credentials.*
+*.key
+*.pem
+*.p12
+*.log
+*.pcap*
+*.local.*
+*.local
+*.csv
+devices.json
+tinytuya.json
+snapshot.json
+Sicherung/
+# Arduino-Bauprodukte und lokale Entwicklungsumgebung
+build/
+.build/
+*.bin
+*.elf
+*.map
+*.hex
+*.uf2
+.venv/
+__pycache__/
+.DS_Store
+.vscode/
+.idea/
