@@ -41,3 +41,16 @@ Der Sketch verwendet die Datenpunkte 20 für den Schaltzustand, 21 für den Farb
 ## Test ohne Zugangsdaten
 
 Auf einem frisch gestarteten C5 mit diesem öffentlichen Sketch muss `LESEN` ohne Ziel mit `KEIN ZIEL` enden. Eine ungültige Zeichenfolge wie `ZIEL ungueltig` muss `ZIEL UNGUELTIG` liefern. Nach Auswahl der eigenen privaten Geräteadresse muss `AN` ohne Schlüssel mit `KEIN SCHLUESSEL` enden. Diese Tests dürfen keine Schaltbefehle auslösen.
+
+## Optionaler Empfangstest im aktiven Kopplungsfenster
+
+Der Test ist von der Steuerung getrennt und dient ausschließlich zur Diagnose. Ein laufendes Kopplungsfenster an der Leiste ist Voraussetzung für ein aussagekräftiges Ergebnis. Der C5 selbst braucht dafür kein Heim-WLAN. Die Abfrage der Funkmerkmale startet nur auf ausdrücklichen Befehl.
+
+- `FINDEN` startet den passiven Empfang für maximal fünf Minuten bei ausgeschaltetem WLAN des C5. Währenddessen sind Schaltbefehle gesperrt.
+- `FUNK` zeigt den Betriebszustand, die Zähler der Empfangsrunden und die in den letzten 16 Sekunden beobachteten Merkmale an. Die Werte können von verschiedenen Geräten stammen.
+- `BLE` bedeutet, dass ein Gerät den Bluetooth-Dienst FD50 angekündigt hat. `MODELL` bedeutet, dass die Produktkennung im Klartext vorkam. Beides kann bei einer passenden Leiste fehlen.
+- `AP` steht für ein mögliches Einrichtungs-WLAN. `LSC` und `OFFEN` kennzeichnen einen passenden Namensanfang beziehungsweise einen offenen Zugang. Die Merkmale sind kein Identitätsnachweis.
+- Optional vergleicht `VERGLEICH <12 Hexadezimalstellen>` die bekannte WLAN-Hardwareadresse der eigenen Leiste mit diesen Einrichtungs-WLANs. `MATCH` steht für gleiche Adressen, `HINWEIS` für eine Abweichung beim lokalen Adressbit. Ein negativer Vergleich schließt die Leiste nicht aus.
+- `STOPP` beendet den Empfang und löscht die Vergleichsadresse. Erst danach kann die WLAN-Eingabe starten.
+
+Im Hardwaretest ließen sich Suche und Stopp wiederholen. Die Steuerung blieb während der Suche gesperrt. Es wurde keine Leiste aktiviert oder geschaltet.

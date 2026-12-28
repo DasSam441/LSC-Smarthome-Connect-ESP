@@ -27,4 +27,10 @@ Vor einem Reset muss geklärt sein, ob ein eigenes autorisiertes Projekt die Pro
 
 Das Ziel ist ein einziger geführter Vorgang. Die Person vor der Leiste wählt sie aus, bestätigt die Zuordnung und gibt das WLAN frei. Die Software übernimmt die Schlüsselübergabe. Ein gemeinsames Projektgeheimnis gehört weder in die Firmware noch ins öffentliche Repository.
 
-Der vorliegende Sketch implementiert ausschließlich den lokalen Steuerungsversuch mit vorhandenem Schlüssel.
+## Was der C5 aktuell erkennen kann
+
+Der Sketch hat einen zeitlich begrenzten Empfangstest und eine getrennte Steuerung für eine bereits gekoppelte Leiste. Der Empfangstest ist **keine Kopplung**. Wenn das Kopplungsfenster der Leiste abgelaufen ist, ist der Test für eine Zuordnung nicht aussagekräftig. Der C5 kann das Fenster nicht selbst wieder öffnen.
+
+Eine entkoppelte Leiste ist über die vorherige IP-Adresse nicht verlässlich erreichbar. Beim Einrichten kann ein Gerät ein **eigenes** WLAN aussenden. Weder der Name des WLANs noch eine Bluetooth-Herstellerkennung beweisen die Identität der Leiste. Der Test verbindet sich deshalb mit keinem gefundenen WLAN und übermittelt keine Zugangsdaten.
+
+Für Tuya-Geräte, die eine Aktivierung ohne eigenen Internetzugang unterstützen, beschreibt Tuya eine App als Vermittler. Auch dieser Weg verwendet die Cloud. Ob das konkrete Modell diese Option unterstützt, ist unbekannt. [Tuya über Bluetooth-Aktivierung](https://developer.tuya.com/en/docs/iot-device-dev/TuyaOS-iot_abi_device_active_plug_play?id=Kc67t84um835t) · [Tuya über Aktivierung per Einrichtungs-WLAN](https://developer.tuya.com/en/docs/iot-device-dev/TuyaOS-iot_abi_device_active_AP?id=Kc67tav8dr57j)

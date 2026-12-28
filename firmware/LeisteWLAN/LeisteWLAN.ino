@@ -6,6 +6,7 @@
 #include <sys/time.h>
 #define LYNKTUYA_DEBUG 0
 #include "LynkTuya.h"
+#include "Suche.h"
 SET_LOOP_TASK_STACK_SIZE(16384);
 static IPAddress ziel;
 static bool zielGesetzt;
@@ -148,7 +149,18 @@ static void verarbeiten() {
     return;
   if (!strcmp(zeile, "STATUS"))
     status();
-  else if (!strncmp(zeile, "ZIEL", 4)) {
+  else if (!strncmp(zeile, "VERGLEICH ", 10))
+    Einrichtung::alteAdresse(zeile + 10);
+  else if (!strcmp(zeile, "FINDEN"))
+    Einrichtung::beginnen();
+  else if (!strcmp(zeile, "FUNK"))
+    Einrichtung::status();
+  else if (!strcmp(zeile, "STOPP")) {
+    Einrichtung::beenden();
+    Einrichtung::status();
+  } else if (Einrichtung::aktiv && strcmp(zeile, "LOESCHEN")) {
+    Serial.println("ERST SUCHE STOPPEN");
+  } else if (!strncmp(zeile, "ZIEL", 4)) {
     // Ein neues Ziel erfordert immer eine neue Eingabe des zugehörigen Schlüssels.
     clearMem(key, sizeof(key));
     zielGesetzt = false;
@@ -176,6 +188,7 @@ static void verarbeiten() {
     eingabe = Eingabe::Schluessel;
     Serial.println("LOCAL KEY");
   } else if (!strcmp(zeile, "LOESCHEN")) {
+    Einrichtung::beenden();
     clearMem(key, sizeof(key));
     clearMem(netz, sizeof(netz));
     zielGesetzt = false;
@@ -211,6 +224,7 @@ void setup() {
 }
 
 void loop() {
+  Einrichtung::pruefen();
   if ((eingabe != Eingabe::Befehl || pos || zuLang) && millis() - wartetSeit > 60000) {
     eingabe = Eingabe::Befehl;
     pos = 0;

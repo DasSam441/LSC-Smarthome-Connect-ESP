@@ -15,9 +15,10 @@ Die Leiste kann sich beim Einrichten per Bluetooth melden. Für die anschließen
 | Teil | Prüfstand |
 | --- | --- |
 | Programm für den ESP32-C5 | Mit Arduino-ESP32 3.3.12 und 8 MB Flash kompiliert |
-| Keine Schaltversuche ohne Schlüssel | Bei der lokalen Vorversion auf einem realen C5 geprüft |
-| Zieladresse frei wählbar | Im öffentlichen Sketch enthalten und kompiliert. Test am Gerät steht aus |
+| Keine Schaltversuche ohne Schlüssel | Am ESP32-C5 ohne Schlüssel geprüft |
+| Zieladresse frei wählbar | Gültige und ungültige Eingaben am C5 geprüft |
 | Status, Ein, Aus, Rot, Grün, Blau | Befehle implementiert. Rückmeldung der Leiste ausstehend |
+| Empfang von Einrichtungssignalen | Start, Stopp und erneuten Start auf dem C5 geprüft. Keine Leiste eindeutig erkannt |
 | Automatische Ersteinrichtung | Noch nicht implementiert |
 
 ## Wo geht es weiter?
