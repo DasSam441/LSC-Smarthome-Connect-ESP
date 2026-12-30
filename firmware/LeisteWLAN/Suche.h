@@ -14,7 +14,7 @@ constexpr char produkt[] = "zptxb3enehf8a1uz";
 constexpr uint32_t fenster = 5 * 60 * 1000;
 constexpr uint32_t aktuell = 16000;
 constexpr uint32_t runde = 12000;
-inline std::atomic<uint32_t> tuyaZeit{0}, modellZeit{0};
+inline std::atomic<uint32_t> tuyaZeit{0}, modellZeit{0}, modellMitDienst{0};
 inline uint32_t apZeit, start, letzterVersuch, runden, apRunden;
 inline uint8_t vergleich[6];
 inline bool gesetzt;
@@ -40,6 +40,10 @@ inline void alteAdresse(const char *text) {
   gesetzt = true;
   Serial.println("VERGLEICH IM RAM");
 }
+// Nur während LICHTPROFIL die gerade sichtbare eigene Leiste zuordnen.
+inline bool profilSuche, eindeutig, gefunden;
+inline uint8_t adressart;
+inline BLEAddress profilZiel;
 inline BLEScan *empfang;
 inline bool aktiv, wifiSuche, hatWlanGestartet;
 
@@ -74,6 +78,17 @@ class Hinweis : public BLEAdvertisedDeviceCallbacks {
     for (size_t i = 0; i + sizeof(produkt) - 1 <= n; ++i) {
       if (!memcmp(p + i, produkt, sizeof(produkt) - 1)) {
         modellZeit.store(zeit);
+        if (dienst) {
+          modellMitDienst.store(zeit);
+          if (profilSuche) {
+            auto adresse = geraet.getAddress();
+            if (gefunden && (!(profilZiel == adresse) || adressart != geraet.getAddressType()))
+              eindeutig = false;
+            profilZiel = adresse;
+            adressart = geraet.getAddressType();
+            gefunden = true;
+          }
+        }
         break;
       }
     }
@@ -105,6 +120,21 @@ inline void beenden() {
   hatWlanGestartet = false;
 }
 
+inline bool scanner(bool aktivSuchen) {
+  static Hinweis hinweis;
+  if (!empfang) {
+    BLEDevice::init("");
+    empfang = BLEDevice::getScan();
+    if (!empfang)
+      return false;
+    empfang->setAdvertisedDeviceCallbacks(&hinweis, true, false);
+    empfang->setInterval(110);
+  }
+  empfang->setActiveScan(aktivSuchen);
+  empfang->setWindow(aktivSuchen ? 95 : 80);
+  return true;
+}
+
 inline void beginnen() {
   if (aktiv) {
     status();
@@ -114,18 +144,9 @@ inline void beginnen() {
     Serial.println("WLAN BEREITS AKTIV");
     return;
   }
-  static Hinweis hinweis;
-  if (!empfang) {
-    BLEDevice::init("");
-    empfang = BLEDevice::getScan();
-    if (!empfang) {
-      Serial.println("BLE FEHLER");
-      return;
-    }
-    empfang->setAdvertisedDeviceCallbacks(&hinweis, true, false);
-    empfang->setActiveScan(false);
-    empfang->setInterval(110);
-    empfang->setWindow(80);
+  if (!scanner(false)) {
+    Serial.println("BLE FEHLER");
+    return;
   }
   WiFi.persistent(false);
   WiFi.setAutoReconnect(false);

@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 #include <WiFi.h>
+#include <esp_random.h>
 #include <time.h>
 #include "mbedtls/aes.h"
 #include "mbedtls/md.h"
@@ -55,6 +56,12 @@ public:
   // How long to wait for a device response (default 5000 ms).
   void setTimeout(uint32_t timeoutMs) {
     _timeoutMs = timeoutMs;
+  }
+
+  // Die Ampel kann eine kürzlich benutzte Verbindung zum selben Ziel weiterverwenden.
+  void setConnectionTimeout(uint32_t ms) { _ownClient.setConnectionTimeout(ms); }
+  bool matches(const IPAddress &ip, const char* localKey) {
+    return ip == _ipAddress && !memcmp(_localKey,localKey,sizeof(_localKey)) && _client->connected();
   }
 
   // Called whenever the device pushes a dps update (command 8) on an open
@@ -165,6 +172,57 @@ public:
     literal += value;
     literal += F("\"");
     return _setDpsLiteral(dpsId, literal, autoCloseConnection, timestamp);
+  }
+
+  // LSC: Mehrere bereits validierte Datenpunkte in derselben Steueranfrage.
+  bool setLightDps(const char *dps) {
+    return sendLightDps(dps) && _awaitResponse(0x0d) && _parseCommandResponse(true);
+  }
+
+  bool sendLightDps(const char *dps) {
+    const time_t t = time(nullptr);
+    if (!dps || dps[0] != '{' || strlen(dps) >= 152 || t < 1700000000)
+      return false;
+    String json = F(R"({"protocol":5,"t":)");
+    json += (uint32_t)t;
+    json += F(R"(,"data":{"dps":)");
+    json += dps;
+    json += F("}}");
+    return _ensureSession() && _sendCommand0d(json);
+  }
+
+  // Nur für die bereits aufgebaute Verbindung der 3.5-Streckenanzeige.
+  // Antworten stückweise einlesen, während weitere Befehle gesendet werden können.
+  bool sendQuery() {
+    const uint8_t query[2]={'{','}'};
+    return _client->connected() && _sendSessionFrame(0x10,query,sizeof(query));
+  }
+  bool sendHeartbeat() {
+    return _client->connected() && _sendSessionFrame(0x09,nullptr,0);
+  }
+  int nextEvent() {
+    static_assert(_VERSION==TUYA_V35);
+    constexpr size_t header=18;
+    auto readTo=[&](size_t end){
+      if(_partial>=end)return true;
+      int count=_client->available();
+      if(count<=0)return false;
+      size_t n=min((size_t)count,end-_partial);
+      int received=_client->read(_response_buffer+_partial,n);
+      if(received>0)_partial+=received;
+      return _partial==end;
+    };
+    if(!readTo(header))return 0;
+    uint32_t length=readU32BE(_response_buffer+14);
+    if(memcmp(_response_buffer,V35_PREFIX_MAGIC,4) || length<28 ||
+       length>RESPONSE_BUFFER_SIZE-header-4)return -1;
+    if(!readTo(header+length+4))return 0;
+    _responseSize=_partial;
+    _partial=0;
+    if(memcmp(_response_buffer+header+length,V35_SUFFIX_MAGIC,4))return -1;
+    uint32_t cmd=readU32BE(_response_buffer+10);
+    if(!_parseCommandResponseV35(true))return -1;
+    return cmd==8||cmd==9||cmd==13||cmd==16 ? int(cmd) : 255;
   }
 
   // ---------- Status 0x10 DP_QUERY_NEW New DP query----------
@@ -592,9 +650,9 @@ private:
     uint8_t decPayload[52];
     memset(decPayload, 0, 52);
 
-    aesGcmDecrypt(_localKey, payload, 52, iv, 12,
+    if (!aesGcmDecrypt(_localKey, payload, 52, iv, 12,
                   authD, 14, tag, 16,
-                  decPayload);
+                  decPayload)) return false;
     LYNK_LOG("Decrypted Payload: ");
     LYNK_LOG_HEX(decPayload, 52);
 
@@ -704,9 +762,9 @@ private:
     uint8_t decPayload[RESPONSE_BUFFER_SIZE];
     memset(decPayload, 0, sizeof(decPayload));
 
-    aesGcmDecrypt(_sessionKey, payload, pLen, iv, 12,
+    if (!aesGcmDecrypt(_sessionKey, payload, pLen, iv, 12,
                   authD, 14, tag, 16,
-                  decPayload);
+                  decPayload)) return false;
 
     LYNK_LOG("Decrypted Payload: ");
     LYNK_LOG_HEX(decPayload, pLen);
@@ -883,7 +941,9 @@ private:
     writeU32BE(header + 10, plainLen + 28);  // iv(12) + payload + tag(16)
 
     uint8_t iv[12];
-    memcpy_P(iv, LOCAL_NONCE_PADDED, 12);
+    // Die Verbindung bleibt für mehrere Lichtbefehle offen. Jeder
+    // verschlüsselte Sitzungsrahmen bekommt einen eigenen IV.
+    esp_fill_random(iv, sizeof(iv));
     uint8_t tag[16];
     memset(tag, 0, 16);
     uint8_t encBuf[PAYLOAD_BUFFER_SIZE];
@@ -926,6 +986,7 @@ private:
   uint8_t _cmd3_request[84];  //84 v34; 66 v35
   uint8_t _response_buffer[RESPONSE_BUFFER_SIZE];
   size_t _responseSize = 0;
+  size_t _partial = 0;
   uint8_t _deviceNonce[16];
   uint8_t _sessionKey[16];
   WiFiClient _ownClient;  // used when no external Client is injected

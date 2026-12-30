@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>C5 Ampel · USB-Installation</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f3;color:#193131;font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:760px;margin:5vh auto;padding:16px}article{border-radius:24px;overflow:hidden;background:white;box-shadow:0 12px 50px #122a3210}header{color:#fff;background:#142029;padding:30px 34px}h1,h2,p{margin:0}h1{font-size:clamp(28px,6vw,43px);letter-spacing:-.05em;margin:28px 0 1px}h2{font-size:20px;letter-spacing:-.025em}header p{color:#c6d6dc}.top,.buttons{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.top b{letter-spacing:.13em;font-size:13px}.top span{display:flex;gap:6px}.top i{width:16px;height:16px;display:block;border-radius:100%;background:#c4f965}.top i:nth-child(n+4){background:#455358}section{display:grid;gap:15px;padding:27px 34px}section+section{border-top:1px solid #e3e9e9}ol{margin:0;padding-left:22px}li+li{margin-top:7px}strong{color:#17624b}#notice{background:#edf5ee;border-radius:13px;padding:15px;color:#214c3a}#notice.bad{background:#fff1e0;color:#7e3310}button,a{font:inherit;font-weight:630;line-height:1.35;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;background:#dfe9e6;color:#124a39;text-decoration:none;text-align:center}button.main{background:#174d3d;color:white}button:disabled{opacity:.52;cursor:default}button:hover:enabled,a:hover{filter:brightness(.93)}.buttons>*{flex:1 1 auto}small,details{font-size:14px;color:#536969}progress{width:100%;accent-color:#216d52}details{margin:16px 8px}summary{cursor:pointer}pre,code{overflow-wrap:anywhere;white-space:pre-wrap}pre{font-size:12px}a{display:block}button[hidden]{display:none}
+@media(max-width:550px){main{margin:0;padding:10px}header,section{padding:22px}.buttons>*{width:100%}}
+</style></head>
+<body><main><article>
+<header><div class="top"><b>C5 AMPEL</b><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+<h1>Firmware installieren</h1><p>ESP32-C5 · 8 MB Flash · @@BYTES@@ Byte</p></header>
+<section><h2>1. Ampel per USB verbinden</h2>
+<p>Öffne diese Datei in Chrome oder Edge auf einem Computer. Schließe nur den Ampel-C5 per USB-Datenkabel an. Wähle im nächsten Fenster seinen USB-Anschluss.</p>
+<small>Der Installer erkennt leere Boards und bekannte Versionen der C5 Ampel. Auf anderen Geräten bleibt die Installation gesperrt. Alle benötigten Dateien sind hier enthalten.</small>
+<div id="notice" role="status" aria-live="polite">Der Installer wird geprüft …</div>
+<progress id="progress" max="100" value="0" hidden></progress>
+<div class="buttons"><button id="connect" disabled class="main">C5 prüfen</button><button id="install" hidden class="main">Installieren</button><button id="close" hidden>Trennen</button></div>
+</section>
+<section><h2>2. WLAN und Leisten einrichten</h2>
+<ol><li>Nach einer Erstinstallation mit dem offenen WLAN <strong>Smart-C5-…</strong> verbinden. Bei einem Update bleiben die gespeicherten Einstellungen erhalten.</li>
+<li>Im Einrichtungsnetz <strong>http://192.168.247.1</strong> öffnen und unter <strong>WLAN</strong> das Heimnetz speichern.</li>
+<li>Im Heimnetz die Ampel öffnen und unter <strong>Import</strong> eine LSC- oder Tapo-Leiste hinzufügen.</li></ol>
+<a href="http://smart-c5.local/" target="_blank" rel="noopener noreferrer">C5 Ampel im Heimnetz öffnen</a>
+</section></article>
+<details><summary>Prüfsumme und Lizenzen</summary><p>SHA-256 der Firmware</p><code>@@HASH@@</code>
+<pre>@@LICENSE@@</pre></details>
+</main><script>@@MD5@@</script>
+<script type="module">
+import { ESPLoader, Transport } from 'data:text/javascript;base64,@@VENDOR@@';
+const paket=@@PLAN@@;
+@@CODE@@
+</script></body></html>
